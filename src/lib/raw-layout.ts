@@ -18,6 +18,7 @@
  * Mirrors `is_raw_source_rel` in src-tauri/src/commands/file_sync.rs.
  */
 import { listDirectory } from "@/commands/fs"
+import { useAgentConfigStore } from "@/lib/agent-config"
 import { normalizePath } from "@/lib/path-utils"
 import { filterRawSourceTree } from "@/lib/source-filter"
 import type { FileNode } from "@/types/wiki"
@@ -25,6 +26,11 @@ import type { FileNode } from "@/types/wiki"
 export const RAW_DIR = "raw"
 export const LEGACY_SOURCES_DIR = "raw/sources"
 export const RESERVED_RAW_DIRS = new Set(["assets", "parsed", "translations"])
+
+/** Project-relative folder that in-app imports copy into (Settings → Agent). */
+export function rawImportRelDir(importFolder = useAgentConfigStore.getState().config.importFolder): string {
+  return importFolder ? `${RAW_DIR}/${importFolder}` : RAW_DIR
+}
 
 /** Project-relative path → is it a raw source file? */
 export function isRawSourceRelPath(relativePath: string): boolean {

@@ -58,7 +58,8 @@ export function parseCodexModelsCache(raw: string): AgentModelOption[] {
 export async function loadCodexModels(): Promise<AgentModelOption[]> {
   try {
     const { homeDir } = await import("@tauri-apps/api/path")
-    const home = (await homeDir()).replace(/\/+$/, "")
+    // Windows returns C:\Users\name; normalise so the join works everywhere.
+    const home = (await homeDir()).replace(/\\/g, "/").replace(/\/+$/, "")
     return parseCodexModelsCache(await readFile(`${home}/.codex/models_cache.json`))
   } catch {
     return []

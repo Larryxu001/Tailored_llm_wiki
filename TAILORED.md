@@ -7,7 +7,7 @@
 | 改动 | 说明 | 主要文件 |
 |---|---|---|
 | Agent 摄入 | 每份原文只调用一次 Codex CLI / Claude Code。agent 读一遍原文，自己找到免责声明/disclosure 的起点，只摄入之前的正文；输出语言不同时全文翻译到 `raw/translations/`；直接改写已有页面。应用负责收尾：目录、日志、待审阅、摄入缓存、向量索引。原版多步流程保留，可在设置中切回 | `src/lib/agent-ingest.ts` |
-| 原文目录松绑 | `raw/` 下任意文件夹都算原文，例如 `raw/海外投行/2026-10/`。`raw/assets`、`raw/parsed`、`raw/translations` 和隐藏文件夹除外；原来的 `raw/sources/` 照常可用 | `src/lib/raw-layout.ts`、`file_sync.rs` |
+| 原文目录松绑 | `raw/` 下任意文件夹都算原文，例如 `raw/海外投行/2026-10/`。`raw/assets`、`raw/parsed`、`raw/translations` 和隐藏文件夹除外；原来的 `raw/sources/` 照常可用。新建项目不再生成 `raw/sources/`；应用内导入默认放到 `raw/`，可在“设置 → Agent 模式”里改 | `src/lib/raw-layout.ts`、`file_sync.rs` |
 | Agent 体检 | 每批摄入完成后，自动检查本批改动的页面，另按设定周期做全库体检。读完整页面，机械问题直接修复，判断题进入待审阅 | `src/lib/agent-lint.ts` |
 | Agent 设置 | 设置 → Agent 模式：模型从本机 `~/.codex/models_cache.json` 读取，可选推理强度与 Fast 速度；Claude 使用别名，始终指向最新模型 | `agent-section.tsx`、`agent-models.ts` |
 | 只用订阅额度 | Agent 运行时去掉 `OPENAI_API_KEY`、`ANTHROPIC_API_KEY` 等环境变量，使用命令行登录的订阅账号（可关闭） | `codex_cli.rs`、`claude_cli.rs` |

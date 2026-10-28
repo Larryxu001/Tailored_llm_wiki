@@ -255,7 +255,7 @@ function SourceCard({
     ? `Open external source: ${externalUrl}`
     : status === "local"
       ? `Open ${name}`
-      : `Source not found in raw/sources/: ${name}`
+      : `Source not found in raw/: ${name}`
   return (
     <button
       type="button"

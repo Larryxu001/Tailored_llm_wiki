@@ -907,7 +907,7 @@ fn handle_files(app: &AppHandle, project_id: &str, query: &str) -> ApiResponse {
         .clamp(1, HARD_MAX_FILES);
     let rel = match root {
         "wiki" => "wiki",
-        "sources" | "raw" | "raw/sources" => "raw/sources",
+        "sources" | "raw" | "raw/sources" => "raw",
         "all" | "" => "",
         _ => return err(400, "root must be wiki, sources, or all"),
     };
@@ -1034,7 +1034,7 @@ fn is_public_project_rel(rel: &str) -> bool {
     lower == "purpose.md"
         || lower == "schema.md"
         || lower.starts_with("wiki/")
-        || lower.starts_with("raw/sources/")
+        || crate::commands::file_sync::is_raw_source_rel(&lower)
 }
 
 fn is_text_content_rel(rel: &str) -> bool {
@@ -1066,7 +1066,7 @@ fn list_public_roots(
 ) -> Result<Vec<ApiFileNode>, String> {
     let mut count = 0;
     let mut roots = Vec::new();
-    for rel in ["purpose.md", "schema.md", "wiki", "raw/sources"] {
+    for rel in ["purpose.md", "schema.md", "wiki", "raw"] {
         let path = safe_join(project_path, rel)?;
         if !path.exists() {
             continue;

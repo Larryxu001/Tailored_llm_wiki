@@ -62,11 +62,14 @@ import {
   shouldSkipScheduledImportFile,
 } from "./scheduled-import"
 import { useWikiStore } from "@/stores/wiki-store"
+import { DEFAULT_AGENT_CONFIG, useAgentConfigStore } from "@/lib/agent-config"
 
 describe("scheduled import path handling", () => {
   const projectPath = "/Users/me/wiki-project"
 
   beforeEach(() => {
+    // Upstream fixtures expect the stock raw/sources/ import target.
+    useAgentConfigStore.getState().setConfig({ ...DEFAULT_AGENT_CONFIG, importFolder: "sources" })
     vi.clearAllMocks()
     mocks.getRecentProjects.mockResolvedValue([])
   })
@@ -228,6 +231,8 @@ describe("scanAndImport failure handling", () => {
   }
 
   beforeEach(() => {
+    // Upstream fixtures expect the stock raw/sources/ import target.
+    useAgentConfigStore.getState().setConfig({ ...DEFAULT_AGENT_CONFIG, importFolder: "sources" })
     vi.clearAllMocks()
     useWikiStore.setState({
       project,

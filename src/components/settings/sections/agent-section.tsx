@@ -217,6 +217,23 @@ export function AgentSection() {
               className="w-full rounded border border-border bg-background px-2 py-1"
             />
           </label>
+          <label className="space-y-1 text-sm sm:col-span-2">
+            <div className="font-semibold">导入的文件放到</div>
+            <div className="flex items-center gap-1">
+              <span className="font-mono text-xs text-muted-foreground">raw/</span>
+              <input
+                type="text"
+                placeholder="（留空 = 直接放在 raw/ 下）"
+                key={`importFolder-${config.importFolder}`}
+                defaultValue={config.importFolder}
+                onBlur={(event) => update({ importFolder: event.target.value })}
+                className="w-full rounded border border-border bg-background px-2 py-1"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              只影响在应用里点“导入”的文件。你自己往 raw/ 下任意文件夹（如 raw/海外投行/2026-10/）放文件，同样会被自动摄入；不需要 raw/sources/。
+            </p>
+          </label>
         </div>
       </div>
 

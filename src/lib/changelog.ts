@@ -28,6 +28,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.6.12-tailored.2",
+    date: "2026-10-28",
+    highlights: {
+      en: [
+        "New projects no longer create raw/sources/. In-app imports, URL imports and web clips go straight into raw/ (or a folder you choose in Settings → Agent Mode); chat source search and the local API read every folder under raw/.",
+        "Settings → LLM Provider: the Codex CLI model chips now come from the CLI's own model list (newest first) instead of a fixed list; Claude Code shows the always-latest aliases.",
+      ],
+      zh: [
+        "新建项目不再生成 raw/sources/。应用内导入、网址导入和网页剪藏直接放进 raw/（也可以在“设置 → Agent 模式”里指定 raw/ 下的文件夹）；聊天检索原文和本地 API 会读取 raw/ 下所有文件夹。",
+        "设置 → 模型提供方：Codex CLI 的模型按钮改为读取本机命令行自带的模型列表（最新在前），不再是写死的旧型号；Claude Code 显示始终指向最新模型的别名。",
+      ],
+    },
+  },
+  {
     version: "0.6.12-tailored.1",
     date: "2026-10-21",
     highlights: {

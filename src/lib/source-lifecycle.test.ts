@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest"
+import { DEFAULT_AGENT_CONFIG, useAgentConfigStore } from "@/lib/agent-config"
 
 const mocks = vi.hoisted(() => ({
   copyFile: vi.fn(),
@@ -38,6 +39,8 @@ import {
 } from "./source-lifecycle"
 
 beforeEach(() => {
+  // Upstream fixtures expect the stock raw/sources/ import target.
+  useAgentConfigStore.getState().setConfig({ ...DEFAULT_AGENT_CONFIG, importFolder: "sources" })
   vi.clearAllMocks()
   mocks.copyFile.mockResolvedValue(undefined)
   mocks.createDirectory.mockResolvedValue(undefined)

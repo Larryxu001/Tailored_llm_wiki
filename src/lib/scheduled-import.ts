@@ -9,6 +9,7 @@ import {
 } from "@/commands/fs"
 import type { FileNode, WikiProject } from "@/types/wiki"
 import { isAbsolutePath, normalizePath } from "@/lib/path-utils"
+import { rawImportRelDir } from "@/lib/raw-layout"
 import { useWikiStore } from "@/stores/wiki-store"
 import type { ScheduledImportConfig, SourceWatchConfig } from "@/stores/wiki-store"
 import {
@@ -235,7 +236,7 @@ export function shouldSkipScheduledImportFile(
     return true
   }
 
-  if (isPathInside(path, projectSubpath(project, "raw/sources/.cache"))) {
+  if (isPathInside(path, projectSubpath(project, "raw")) && path.includes("/.cache/")) {
     return true
   }
 
@@ -264,11 +265,12 @@ export function scheduledImportDestinationForFile(
 ): string {
   const project = normalizePath(projectPath)
   const source = normalizePath(file.path)
-  const sourcesRoot = projectSubpath(project, "raw/sources")
-
-  if (isPathInside(source, sourcesRoot)) {
+  // Tailored: files already anywhere under raw/ stay put; new copies go to
+  // the configured import folder.
+  if (isPathInside(source, projectSubpath(project, "raw"))) {
     return source
   }
+  const sourcesRoot = projectSubpath(project, rawImportRelDir())
 
   const importRoot = normalizePath(importPath).replace(/\/+$/, "")
   const sourceKey = caseFoldPath(source)

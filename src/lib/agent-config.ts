@@ -36,6 +36,8 @@ export interface AgentConfig {
   subscriptionOnly: boolean
   /** Subprocess timeout for one agent run. */
   timeoutMinutes: number
+  /** Folder under raw/ that in-app imports copy into ("" = raw/ itself). */
+  importFolder: string
 }
 
 export const DEFAULT_AGENT_CONFIG: AgentConfig = {
@@ -49,6 +51,7 @@ export const DEFAULT_AGENT_CONFIG: AgentConfig = {
   claudeModel: "",
   subscriptionOnly: true,
   timeoutMinutes: 60,
+  importFolder: "",
 }
 
 const STORE_FILE = "tailored-agent.json"
@@ -74,7 +77,22 @@ export function normalizeAgentConfig(value: unknown): AgentConfig {
     timeoutMinutes: Number.isFinite(v.timeoutMinutes)
       ? Math.max(5, Math.min(240, Math.round(Number(v.timeoutMinutes))))
       : DEFAULT_AGENT_CONFIG.timeoutMinutes,
+    importFolder: normalizeImportFolder(v.importFolder),
   }
+}
+
+/** "raw/海外投行/" → "海外投行"; reserved, hidden or ".." folders fall back to raw/ itself. */
+export function normalizeImportFolder(value: unknown): string {
+  if (typeof value !== "string") return ""
+  const segments = value
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+  if (segments[0]?.toLowerCase() === "raw") segments.shift()
+  if (segments.some((s) => s === ".." || s.startsWith("."))) return ""
+  if (["assets", "parsed", "translations"].includes(segments[0]?.toLowerCase() ?? "")) return ""
+  return segments.join("/")
 }
 
 interface AgentConfigState {

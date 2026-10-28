@@ -1,4 +1,4 @@
-import { listRawSourceTree } from "@/lib/raw-layout"
+import { listRawSourceTree, rawImportRelDir } from "@/lib/raw-layout"
 import {
   copyFile,
   createDirectory,
@@ -357,7 +357,7 @@ export async function importSourceFiles(
       continue
     }
 
-    const destPath = await getUniqueDestPath(`${pp}/raw/sources`, originalName)
+    const destPath = await getUniqueDestPath(`${pp}/${rawImportRelDir()}`, originalName)
     try {
       await copyFile(sourcePath, destPath)
       importedPaths.push(destPath)
@@ -386,7 +386,8 @@ export async function importSourceFolder(
     throw new Error("Cannot import the project folder or a folder inside the current project.")
   }
   const folderName = getFileName(selectedFolder) || "imported"
-  const destDir = `${pp}/raw/sources/${folderName}`
+  const importRel = rawImportRelDir()
+  const destDir = `${pp}/${importRel}/${folderName}`
   const cfg = normalizeSourceWatchConfig(sourceWatchConfig)
   const maxBytes = cfg.maxFileSizeMb * 1024 * 1024
   const allowedFiles: string[] = []
@@ -401,7 +402,7 @@ export async function importSourceFolder(
     const relativeSourcePath = getRelativePath(file.path, sourceRoot)
     const displayName = relativeSourcePath || file.name
     const destPath = `${destDir}/${relativeSourcePath}`
-    const relPath = `raw/sources/${folderName}/${relativeSourcePath}`
+    const relPath = `${importRel}/${folderName}/${relativeSourcePath}`
     if (isSensitiveConfigSourceFile(file.path)) {
       skipped.push({ name: displayName, reason: "sensitive-config" })
       continue
@@ -492,15 +493,23 @@ export async function deleteSourceFiles(
 
   for (const info of sourceInfos) {
     await removeParsedMarkdown(pp, info.source)
-    try {
-      await deleteFile(`${pp}/raw/sources/.cache/${info.fileName}.txt`)
-    } catch {
-      // cache file may not exist
-    }
-    try {
-      await deleteFile(`${pp}/raw/sources/.cache/${info.fileName}.txt.parser`)
-    } catch {
-      // Version markers exist only for structured-document parser caches.
+    // Parse caches live in a `.cache/` folder beside the source (MinerU), or
+    // in raw/sources/.cache/ for projects created by stock llm-wiki.
+    const cacheDirs = new Set([
+      `${info.source.slice(0, info.source.lastIndexOf("/"))}/.cache`,
+      `${pp}/raw/sources/.cache`,
+    ])
+    for (const cacheDir of cacheDirs) {
+      try {
+        await deleteFile(`${cacheDir}/${info.fileName}.txt`)
+      } catch {
+        // cache file may not exist
+      }
+      try {
+        await deleteFile(`${cacheDir}/${info.fileName}.txt.parser`)
+      } catch {
+        // Version markers exist only for structured-document parser caches.
+      }
     }
     for (const cacheKey of new Set([info.identity, info.fileName])) {
       try {

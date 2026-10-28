@@ -30,6 +30,7 @@ import { mergePageContent, type MergeFn } from "@/lib/page-merge"
 import { withProjectLock } from "@/lib/project-mutex"
 import { agentIngestActive } from "@/lib/agent-config"
 import { pageTitleFromContent, runAgentIngest } from "@/lib/agent-ingest"
+import { isRawSourceRelPath, rawSourceIdentityFromRel } from "@/lib/raw-layout"
 import { parseFrontmatter } from "@/lib/frontmatter"
 import { makeQuerySlug } from "@/lib/wiki-filename"
 import type { FileNode } from "@/types/wiki"
@@ -1894,6 +1895,7 @@ async function migrateLegacySourceSummaryIfSafe(
   try {
     if (await fileExists(canonicalFullPath)) return
     if (await fileExists(`${pp}/raw/sources/${basename}`)) return
+    if (await fileExists(`${pp}/raw/${basename}`)) return
   } catch {
     return
   }
@@ -1979,7 +1981,8 @@ async function matchingRawSourceIdentitiesForBasename(
   projectPath: string,
   basename: string,
 ): Promise<string[]> {
-  const rawRoot = `${projectPath}/raw/sources`
+  // Tailored: sources can live anywhere under raw/, not only raw/sources/.
+  const rawRoot = `${projectPath}/raw`
   let nodes: FileNode[]
   try {
     nodes = await listDirectory(rawRoot)
@@ -1987,8 +1990,7 @@ async function matchingRawSourceIdentitiesForBasename(
     return []
   }
 
-  const rootPrefix = `${normalizePath(rawRoot).replace(/\/+$/, "")}/`
-  const rootPrefixKey = rootPrefix.toLowerCase()
+  const projectPrefix = `${normalizePath(projectPath).replace(/\/+$/, "")}/`
   const basenameKey = basename.toLowerCase()
   const matches: string[] = []
 
@@ -1999,12 +2001,12 @@ async function matchingRawSourceIdentitiesForBasename(
         continue
       }
       const normalizedPath = normalizePath(item.path)
-      if (
-        getFileName(normalizedPath).toLowerCase() === basenameKey &&
-        normalizedPath.toLowerCase().startsWith(rootPrefixKey)
-      ) {
-        matches.push(normalizedPath.slice(rootPrefix.length))
-      }
+      if (getFileName(normalizedPath).toLowerCase() !== basenameKey) continue
+      if (!normalizedPath.startsWith(projectPrefix)) continue
+      const rel = normalizedPath.slice(projectPrefix.length)
+      if (!isRawSourceRelPath(rel)) continue
+      const identity = rawSourceIdentityFromRel(rel)
+      if (identity) matches.push(identity)
     }
   }
 

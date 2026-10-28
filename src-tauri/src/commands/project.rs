@@ -21,8 +21,8 @@ fn create_project_impl(name: String, path: String) -> Result<WikiProject, String
     }
 
     // Create all required subdirectories
+    // Tailored: no raw/sources/ — sources go anywhere under raw/.
     let dirs = [
-        "raw/sources",
         "raw/assets",
         "wiki/entities",
         "wiki/concepts",

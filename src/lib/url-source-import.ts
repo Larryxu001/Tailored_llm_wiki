@@ -5,6 +5,7 @@ import { getHttpFetch } from "@/lib/tauri-fetch"
 import { normalizeSourceWatchConfig } from "@/lib/source-watch-config"
 import { enqueueSourceIngest, getUniqueDestPath } from "@/lib/source-lifecycle"
 import { normalizePath } from "@/lib/path-utils"
+import { rawImportRelDir } from "@/lib/raw-layout"
 
 export const MAX_BATCH_URLS = 50
 const MAX_REDIRECTS = 10
@@ -160,7 +161,7 @@ export async function importSourceUrls(
 ): Promise<UrlImportResult[]> {
   const fetch = await getHttpFetch()
   const maxBytes = normalizeSourceWatchConfig(sourceWatchConfig).maxFileSizeMb * 1024 * 1024
-  const sourceRoot = `${normalizePath(project.path)}/raw/sources`
+  const sourceRoot = `${normalizePath(project.path)}/${rawImportRelDir()}`
   const results: UrlImportResult[] = []
   const importedPaths: string[] = []
 

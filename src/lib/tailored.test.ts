@@ -4,6 +4,7 @@ import {
   rawSourceIdentityFromRel,
   rawSourceRelCandidates,
   filterRawLayoutTree,
+  rawImportRelDir,
 } from "./raw-layout"
 import { sourceIdentityForPath, sourceReferenceIdentity } from "./source-identity"
 import { parseCodexModelsCache } from "./agent-models"
@@ -17,12 +18,24 @@ import {
   needsTranslation,
   translationPathForIdentity,
 } from "./agent-ingest"
-import { agentLlmConfig, normalizeAgentConfig, DEFAULT_AGENT_CONFIG } from "./agent-config"
+import { agentLlmConfig, normalizeAgentConfig, normalizeImportFolder, DEFAULT_AGENT_CONFIG } from "./agent-config"
 import { fullLintDue, isLintablePage } from "./agent-lint-state"
 import { parsedMarkdownOutputPath } from "./parsed-source-output"
 import { useWikiStore } from "@/stores/wiki-store"
 
 describe("relaxed raw/ layout", () => {
+  it("imports into raw/ itself by default, or a user-chosen folder under it", () => {
+    expect(DEFAULT_AGENT_CONFIG.importFolder).toBe("")
+    expect(rawImportRelDir("")).toBe("raw")
+    expect(rawImportRelDir("海外投行/2026-10")).toBe("raw/海外投行/2026-10")
+    expect(normalizeImportFolder("raw/海外投行/")).toBe("海外投行")
+    expect(normalizeImportFolder("\\国内券商\\2026-10\\")).toBe("国内券商/2026-10")
+    expect(normalizeImportFolder("../outside")).toBe("")
+    expect(normalizeImportFolder(".cache")).toBe("")
+    expect(normalizeImportFolder("assets")).toBe("")
+    expect(normalizeImportFolder(42)).toBe("")
+  })
+
   it("treats any file under raw/ as a source except reserved and hidden folders", () => {
     expect(isRawSourceRelPath("raw/sources/a.md")).toBe(true)
     expect(isRawSourceRelPath("raw/海外投行/2026-10/report.pdf")).toBe(true)

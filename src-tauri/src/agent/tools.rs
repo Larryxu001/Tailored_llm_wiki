@@ -2516,7 +2516,8 @@ pub fn search_sources(
     if query.is_empty() {
         return Err("source.search query is required".to_string());
     }
-    let root = Path::new(project_path).join("raw").join("sources");
+    // Tailored: sources can live anywhere under raw/ (see is_raw_source_rel).
+    let root = Path::new(project_path).join("raw");
     if !root.exists() {
         return Ok(Vec::new());
     }
@@ -2529,7 +2530,7 @@ pub fn search_sources(
             continue;
         }
         let rel = relative_to_project(project_path, entry.path());
-        if is_hidden_rel(&rel) {
+        if is_hidden_rel(&rel) || !crate::commands::file_sync::is_raw_source_rel(&rel) {
             continue;
         }
         seen_files += 1;
@@ -2704,7 +2705,7 @@ fn is_public_read_rel(rel: &str) -> bool {
     lower == "purpose.md"
         || lower == "schema.md"
         || lower.starts_with("wiki/")
-        || lower.starts_with("raw/sources/")
+        || crate::commands::file_sync::is_raw_source_rel(&lower)
 }
 
 fn is_hidden_rel(rel: &str) -> bool {

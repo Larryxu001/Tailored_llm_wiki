@@ -15,6 +15,7 @@ import { testLlmConnection, testLlmFunction, type ProviderTestResult } from "@/l
 import { projectLlmProfile, resolveProjectLlmConfig } from "@/lib/llm-task-routing"
 import { saveProjectLlmOverride } from "@/lib/project-store"
 import { normalizeReasoningForProvider, resolveReasoningCapabilities } from "@/lib/reasoning-capabilities"
+import { CLAUDE_MODEL_OPTIONS, loadCodexModels } from "@/lib/agent-models"
 
 const HTTP_HEADER_NAME_RE = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/
 
@@ -388,6 +389,7 @@ function PresetRow({
   const streamingEnabled = ov.streamingEnabled !== false
   const [headersText, setHeadersText] = useState(() => llmHeadersToText(ov.customHeaders))
   const isLocalCliProvider = preset.provider === "claude-code" || preset.provider === "codex-cli"
+  const modelSuggestions = useCliModelSuggestions(preset)
   const [testState, setTestState] = useState<ProviderTestState>({ kind: "idle" })
   const hasConfig = !!apiKey || !!ov.baseUrl || !!ov.model || !!ov.azureApiVersion || !!ov.azureModelFamily
     || Object.keys(ov.customHeaders ?? {}).length > 0 || ov.streamingEnabled === false
@@ -678,7 +680,7 @@ function PresetRow({
             </Label>
             <ModelPicker
               value={model}
-              suggestions={preset.suggestedModels ?? []}
+              suggestions={modelSuggestions}
               placeholder={preset.defaultModel ?? "e.g. gpt-4o"}
               onChange={(v) => onChange({ model: v })}
             />
@@ -1010,6 +1012,30 @@ interface ModelPickerProps {
  * model is active without reading the text field. Presets with no
  * `suggestedModels` render the input alone.
  */
+/**
+ * Tailored: local CLI presets list the models the installed CLI offers —
+ * Codex from its own catalog (~/.codex/models_cache.json, refreshed whenever
+ * Codex runs), Claude Code via aliases that always mean the newest model.
+ * Falls back to the preset's static list when the catalog can't be read.
+ */
+function useCliModelSuggestions(preset: LlmPreset): string[] {
+  const [codexModels, setCodexModels] = useState<string[]>([])
+  const isCodex = preset.provider === "codex-cli"
+  useEffect(() => {
+    if (!isCodex) return
+    let cancelled = false
+    void loadCodexModels().then((models) => {
+      if (!cancelled) setCodexModels(models.map((m) => m.id))
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [isCodex])
+  if (isCodex && codexModels.length > 0) return codexModels
+  if (preset.provider === "claude-code") return CLAUDE_MODEL_OPTIONS.map((m) => m.id)
+  return preset.suggestedModels ?? []
+}
+
 function ModelPicker({ value, suggestions, placeholder, onChange }: ModelPickerProps) {
   const { t } = useTranslation()
   const hasSuggestions = suggestions.length > 0

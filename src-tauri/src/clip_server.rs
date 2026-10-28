@@ -453,9 +453,10 @@ fn handle_clip(body: &str) -> String {
 
     let base_name = format!("{}-{}", slug, date_compact);
     // Use PathBuf for cross-platform path construction
+    // Tailored: clips get their own folder under raw/ (no raw/sources/).
     let dir_path = std::path::Path::new(&project_path)
         .join("raw")
-        .join("sources");
+        .join("clips");
 
     // Ensure directory exists
     if let Err(e) = std::fs::create_dir_all(&dir_path) {
